@@ -1,0 +1,12 @@
+diff --git a/app/Http/Controllers/ReservasiAdminController.php b/app/Http/Controllers/ReservasiAdminController.php
+index 0212ba0..2876c93 100644
+--- a/app/Http/Controllers/ReservasiAdminController.php
++++ b/app/Http/Controllers/ReservasiAdminController.php
+@@ -27,6 +27,7 @@ class ReservasiAdminController extends Controller
+     public function status(Request $r, Reservasi $reservasi)
+     {
+         $d = $r->validate(['status' => ['required', Rule::in(array_keys(Reservasi::STATUS))]]);
++        // Reservasi yang sudah dibatalkan bersifat final: stoknya sudah dikembalikan, jadi tidak boleh dibuka lagi.
+         if ($reservasi->status === 'dibatalkan') {
+             return back()->withErrors(['status' => "Reservasi {$reservasi->kode} sudah dibatalkan dan tidak dapat diubah lagi."]);
+         }
