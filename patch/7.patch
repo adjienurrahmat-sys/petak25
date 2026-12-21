@@ -1,0 +1,13 @@
+diff --git a/resources/views/admin/reservasi.blade.php b/resources/views/admin/reservasi.blade.php
+index 35dedc4..479b775 100644
+--- a/resources/views/admin/reservasi.blade.php
++++ b/resources/views/admin/reservasi.blade.php
+@@ -26,7 +26,7 @@
+             <td>Rp {{ number_format($x->total, 0, ',', '.') }}</td>
+             <td><form method="POST" action="{{ route('admin.reservasi.status', $x) }}" class="d-flex gap-1">
+                 @csrf @method('PATCH')
+-                <select class="form-select form-select-sm" name="status" aria-label="Status {{ $x->kode }}">
++                <select class="form-select form-select-sm" name="status" aria-label="Status {{ $x->kode }}" @disabled($x->status == 'dibatalkan')>
+                     @foreach(\App\Models\Reservasi::STATUS as $k => $l)<option value="{{ $k }}" @selected($x->status == $k)>{{ $l }}</option>@endforeach
+                 </select>
+                 <button class="btn btn-sm btn-mint">Ubah</button>
