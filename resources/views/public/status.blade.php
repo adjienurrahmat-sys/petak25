@@ -39,6 +39,7 @@
             <div class="kv"><span>No</span><span>: {{ $r->kode }}</span></div>
             <div class="kv"><span>Tanggal</span><span>: {{ $r->tanggal->format('d-m-Y') }} {{ $r->jam }}</span></div>
             <div class="kv"><span>No Meja</span><span>: {{ $r->meja->nomor }} (Lt {{ $r->meja->lantai }})</span></div>
+            @if($r->telepon)<div class="kv"><span>Telepon</span><span>: {{ $r->telepon }}</span></div>@endif
             <div class="kv"><span>Tamu</span><span>: {{ $r->jumlah_tamu }}</span></div>
             <hr>
             @foreach($r->items as $i)
