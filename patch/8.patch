@@ -1,0 +1,13 @@
+diff --git a/resources/views/admin/reservasi.blade.php b/resources/views/admin/reservasi.blade.php
+index 479b775..cab5e29 100644
+--- a/resources/views/admin/reservasi.blade.php
++++ b/resources/views/admin/reservasi.blade.php
+@@ -29,7 +29,7 @@
+                 <select class="form-select form-select-sm" name="status" aria-label="Status {{ $x->kode }}" @disabled($x->status == 'dibatalkan')>
+                     @foreach(\App\Models\Reservasi::STATUS as $k => $l)<option value="{{ $k }}" @selected($x->status == $k)>{{ $l }}</option>@endforeach
+                 </select>
+-                <button class="btn btn-sm btn-mint">Ubah</button>
++                <button class="btn btn-sm btn-mint" @disabled($x->status == 'dibatalkan')>Ubah</button>
+             </form></td>
+         </tr>
+     @empty
