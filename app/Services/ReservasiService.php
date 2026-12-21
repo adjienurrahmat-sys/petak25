@@ -36,7 +36,7 @@ class ReservasiService
             }
             $res = Reservasi::create([
                 'kode' => Reservasi::buatKode(),
-                'nama' => $d['nama'], 'jumlah_tamu' => $d['jumlah_tamu'],
+                'nama' => $d['nama'], 'telepon' => $d['telepon'] ?? null, 'jumlah_tamu' => $d['jumlah_tamu'],
                 'tanggal' => $d['tanggal'], 'jam' => $d['jam'], 'meja_id' => $d['meja_id'],
                 'catatan' => $d['catatan'] ?? null, 'sumber' => $sumber,
                 'metode_bayar' => $metode, 'status' => $status, 'total' => $total,
