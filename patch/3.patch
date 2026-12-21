@@ -1,15 +1,13 @@
-diff --git a/.env.example b/.env.example
-index a4ead8c..d9dd561 100644
---- a/.env.example
-+++ b/.env.example
-@@ -4,8 +4,8 @@ APP_KEY=
- APP_DEBUG=true
- APP_URL=http://localhost
- 
--APP_LOCALE=en
--APP_FALLBACK_LOCALE=en
-+APP_LOCALE=id
-+APP_FALLBACK_LOCALE=id
- APP_FAKER_LOCALE=en_US
- 
- APP_MAINTENANCE_DRIVER=file
+diff --git a/app/Http/Controllers/ReservasiAdminController.php b/app/Http/Controllers/ReservasiAdminController.php
+index 4dbe2a2..2331985 100644
+--- a/app/Http/Controllers/ReservasiAdminController.php
++++ b/app/Http/Controllers/ReservasiAdminController.php
+@@ -28,7 +28,7 @@ class ReservasiAdminController extends Controller
+     {
+         $d = $r->validate(['status' => ['required', Rule::in(array_keys(Reservasi::STATUS))]]);
+         if ($reservasi->status === 'dibatalkan') {
+-            return back()->withErrors(['status' => 'Reservasi sudah dibatalkan.']);
++            return back()->withErrors(['status' => "Reservasi {$reservasi->kode} sudah dibatalkan."]);
+         }
+         if ($d['status'] === 'dibatalkan' && $reservasi->status !== 'dibatalkan') {
+             foreach ($reservasi->items as $it) $it->menu?->increment('stok', $it->jumlah); // kembalikan stok
