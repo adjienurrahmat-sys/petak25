@@ -20,7 +20,7 @@
     <tbody>
     @forelse($data as $x)
         <tr>
-            <td>{{ $x->kode }}</td><td>{{ $x->nama }}<div class="small text-secondary">{{ $x->jumlah_tamu }} tamu @if($x->sumber === 'staf')<span class="badge text-bg-secondary">Input Staf</span>@endif</div></td>
+            <td>{{ $x->kode }}</td><td>{{ $x->nama }}<div class="small text-secondary">{{ $x->jumlah_tamu }} tamu @if($x->telepon)· {{ $x->telepon }} @endif@if($x->sumber === 'staf')<span class="badge text-bg-secondary">Input Staf</span>@endif</div></td>
             <td>{{ $x->tanggal->format('d M Y') }} {{ $x->jam }}</td><td>{{ $x->meja->nomor }}</td>
             <td class="small">{{ $x->items->map(fn($i) => $i->menu->nama.' ×'.$i->jumlah)->implode(', ') }}@if($x->catatan)<div class="text-secondary">Catatan: {{ $x->catatan }}</div>@endif</td>
             <td>Rp {{ number_format($x->total, 0, ',', '.') }}</td>
