@@ -7,7 +7,14 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    public function index() { return view('admin.pengguna', ['data' => User::orderBy('name')->get()]); }
+    public function index(Request $r)
+    {
+        $q = User::query();
+        if ($r->filled('q')) $q->where(fn ($w) => $w->where('name', 'like', "%{$r->q}%")->orWhere('email', 'like', "%{$r->q}%"));
+        if (in_array($r->role, ['pemilik', 'staf'], true)) $q->where('role', $r->role);
+        $sort = in_array($r->sort, ['name', 'email', 'created_at'], true) ? $r->sort : 'name';
+        return view('admin.pengguna', ['data' => $q->orderBy($sort, $r->dir === 'desc' ? 'desc' : 'asc')->get()]);
+    }
 
     public function store(Request $r)
     {
