@@ -47,6 +47,7 @@ class ReservasiAdminController extends Controller
     {
         $d = $r->validate([
             'nama' => 'required|string|max:100',
+            'telepon' => ['nullable', 'regex:/^(\+62|62|0)8[0-9]{8,12}$/'],
             'jumlah_tamu' => 'required|integer|min:1|max:20',
             'tanggal' => 'required|date|after_or_equal:today',
             'jam' => 'required|date_format:H:i|after_or_equal:08:00|before_or_equal:22:00',
@@ -55,7 +56,7 @@ class ReservasiAdminController extends Controller
             'catatan' => 'nullable|string|max:255',
             'metode_bayar' => 'required|in:Tunai,QRIS,Transfer Bank,E-wallet',
             'status' => ['required', Rule::in(['diterima', 'diproses', 'siap', 'selesai'])],
-        ]);
+        ], ['telepon.regex' => 'Nomor telepon tidak valid. Contoh: 081234567890.']);
 
         $items = collect($d['items'] ?? [])->filter(fn ($q) => (int) $q > 0);
         if ($items->isEmpty()) {
