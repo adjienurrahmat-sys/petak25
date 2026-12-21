@@ -53,6 +53,7 @@ class LaporanController extends Controller
         return response()->streamDownload(function () use ($data) {
             $f = fopen('php://output', 'w');
             fwrite($f, "\xEF\xBB\xBF"); // BOM UTF-8 supaya Excel membaca karakter dengan benar
+            fwrite($f, "sep=;\r\n");      // supaya Excel memisah kolom walau pengaturan regionalnya berbeda
             $w = fn (array $row) => fputcsv($f, $row, ';', '"');
 
             $w(['No', 'Kode', 'Tanggal', 'Jam', 'Nama', 'Telepon', 'Meja', 'Lantai', 'Tamu', 'Pesanan', 'Metode Bayar', 'Status',
@@ -64,10 +65,10 @@ class LaporanController extends Controller
                 $batal = $x->status === 'dibatalkan';
                 if (! $batal) $sum += $x->total;
                 $pesanan = $x->items->map(fn ($i) => $i->menu->nama . ' x' . $i->jumlah)->implode(', ');
-                $w([++$no, $x->kode, $x->tanggal->format('d/m/Y'), $x->jam, $this->sel($x->nama), $this->teks($x->telepon), $x->meja->nomor,
+                $w([++$no, $x->kode, $x->tanggal->format('Y-m-d'), $x->jam, $this->sel($x->nama), $this->teks($x->telepon), $x->meja->nomor,
                     $x->meja->lantai, $x->jumlah_tamu, $this->sel($pesanan), $x->metode_bayar ?: '-',
                     Reservasi::STATUS[$x->status] ?? $x->status,
-                    $x->total]);
+                    (int) $x->total]);
             }
             $w([]);
             $w(['', '', '', '', '', '', '', '', '', '', '', 'TOTAL (tanpa dibatalkan)', $sum]);
