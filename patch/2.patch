@@ -1,16 +1,13 @@
-diff --git a/config/app.php b/config/app.php
-index 423eed5..b120385 100644
---- a/config/app.php
-+++ b/config/app.php
-@@ -78,9 +78,9 @@
-     |
-     */
- 
--    'locale' => env('APP_LOCALE', 'en'),
-+    'locale' => env('APP_LOCALE', 'id'),
- 
--    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
-+    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'id'),
- 
-     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
- 
+diff --git a/app/Http/Controllers/ReservasiAdminController.php b/app/Http/Controllers/ReservasiAdminController.php
+index d3f1e9c..4dbe2a2 100644
+--- a/app/Http/Controllers/ReservasiAdminController.php
++++ b/app/Http/Controllers/ReservasiAdminController.php
+@@ -28,7 +28,7 @@ class ReservasiAdminController extends Controller
+     {
+         $d = $r->validate(['status' => ['required', Rule::in(array_keys(Reservasi::STATUS))]]);
+         if ($reservasi->status === 'dibatalkan') {
+-            return back();
++            return back()->withErrors(['status' => 'Reservasi sudah dibatalkan.']);
+         }
+         if ($d['status'] === 'dibatalkan' && $reservasi->status !== 'dibatalkan') {
+             foreach ($reservasi->items as $it) $it->menu?->increment('stok', $it->jumlah); // kembalikan stok
