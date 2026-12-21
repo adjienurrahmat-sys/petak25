@@ -1,0 +1,16 @@
+diff --git a/config/app.php b/config/app.php
+index 423eed5..b120385 100644
+--- a/config/app.php
++++ b/config/app.php
+@@ -78,9 +78,9 @@
+     |
+     */
+ 
+-    'locale' => env('APP_LOCALE', 'en'),
++    'locale' => env('APP_LOCALE', 'id'),
+ 
+-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
++    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'id'),
+ 
+     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+ 
