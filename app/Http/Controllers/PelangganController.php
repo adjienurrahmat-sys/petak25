@@ -32,10 +32,16 @@ class PelangganController extends Controller
     {
         return [
             'nama' => 'required|string|max:100',
+            'telepon' => ['required', 'regex:/^(\+62|62|0)8[0-9]{8,12}$/'],
             'jumlah_tamu' => 'required|integer|min:1|max:20',
             'tanggal' => 'required|date|after_or_equal:today',
             'jam' => 'required|date_format:H:i|after_or_equal:08:00|before_or_equal:22:00',
         ];
+    }
+
+    private function pesan(): array
+    {
+        return ['telepon.regex' => 'Nomor telepon tidak valid. Contoh: 081234567890.'];
     }
 
     private function mejaBisa(string $tanggal, string $jam, int $tamu): array
@@ -46,7 +52,7 @@ class PelangganController extends Controller
     // Langkah 2: pilih meja
     public function pilih(Request $r)
     {
-        $d = $r->validate($this->aturan());
+        $d = $r->validate($this->aturan(), $this->pesan());
         return view('public.meja', [
             'd' => $d,
             'semua' => Meja::orderBy('lantai')->orderByRaw('CAST(nomor AS UNSIGNED)')->get(),
@@ -56,7 +62,7 @@ class PelangganController extends Controller
 
     private function tampilMenu(array $d, array $qty = [], ?string $catatan = null)
     {
-        $d = array_intersect_key($d, array_flip(['nama', 'jumlah_tamu', 'tanggal', 'jam', 'meja_id']));
+        $d = array_intersect_key($d, array_flip(['nama', 'telepon', 'jumlah_tamu', 'tanggal', 'jam', 'meja_id']));
         return view('public.menu_po', [
             'd' => $d, 'qty' => $qty, 'catatan' => $catatan,
             'meja' => Meja::findOrFail($d['meja_id']),
@@ -68,14 +74,14 @@ class PelangganController extends Controller
     public function pilihMenu(Request $r)
     {
         $v = Validator::make($r->all(), $this->aturan() + ['meja_id' => 'required|exists:mejas,id'],
-            ['meja_id.required' => 'Pilih meja terlebih dahulu.']);
+            $this->pesan() + ['meja_id.required' => 'Pilih meja terlebih dahulu.']);
         if ($v->fails()) {
-            return redirect()->route('form')->withErrors($v)->withInput($r->only(['nama', 'jumlah_tamu', 'tanggal', 'jam']));
+            return redirect()->route('form')->withErrors($v)->withInput($r->only(['nama', 'telepon', 'jumlah_tamu', 'tanggal', 'jam']));
         }
         $d = $v->validated();
         if (!in_array((int) $d['meja_id'], $this->mejaBisa($d['tanggal'], $d['jam'], $d['jumlah_tamu']), true)) {
             return redirect()->route('form')->withErrors(['meja_id' => 'Meja tersebut sudah dipesan pada jam itu. Silakan pilih ulang.'])
-                ->withInput($r->only(['nama', 'jumlah_tamu', 'tanggal', 'jam']));
+                ->withInput($r->only(['nama', 'telepon', 'jumlah_tamu', 'tanggal', 'jam']));
         }
         return $this->tampilMenu($d);
     }
@@ -87,7 +93,7 @@ class PelangganController extends Controller
             'meja_id' => 'required|exists:mejas,id',
             'items' => 'array', 'items.*' => 'nullable|integer|min:0',
             'catatan' => 'nullable|string|max:255',
-        ]);
+        ], $this->pesan());
 
         $items = collect($d['items'] ?? [])->filter(fn ($q) => (int) $q > 0);
         if ($items->isEmpty()) {
