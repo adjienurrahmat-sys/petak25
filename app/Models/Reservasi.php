@@ -15,7 +15,7 @@ class Reservasi extends Model
         'dibatalkan' => 'Dibatalkan',
     ];
 
-    protected $fillable = ['kode', 'nama', 'jumlah_tamu', 'tanggal', 'jam', 'meja_id', 'metode_bayar', 'catatan', 'sumber', 'total', 'status', 'waktu_status'];
+    protected $fillable = ['kode', 'nama', 'telepon', 'jumlah_tamu', 'tanggal', 'jam', 'meja_id', 'metode_bayar', 'catatan', 'sumber', 'total', 'status', 'waktu_status'];
     protected $casts = ['tanggal' => 'date', 'waktu_status' => 'array'];
 
     // Urutan tahap yang dicatat jamnya
