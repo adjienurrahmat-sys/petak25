@@ -26,10 +26,10 @@
             <td>Rp {{ number_format($x->total, 0, ',', '.') }}</td>
             <td><form method="POST" action="{{ route('admin.reservasi.status', $x) }}" class="d-flex gap-1">
                 @csrf @method('PATCH')
-                <select class="form-select form-select-sm" name="status" aria-label="Status {{ $x->kode }}">
+                <select class="form-select form-select-sm" name="status" aria-label="Status {{ $x->kode }}" @disabled($x->status == 'dibatalkan')>
                     @foreach(\App\Models\Reservasi::STATUS as $k => $l)<option value="{{ $k }}" @selected($x->status == $k)>{{ $l }}</option>@endforeach
                 </select>
-                <button class="btn btn-sm btn-mint">Ubah</button>
+                <button class="btn btn-sm btn-mint" @disabled($x->status == 'dibatalkan')>Ubah</button>
             </form></td>
         </tr>
     @empty
