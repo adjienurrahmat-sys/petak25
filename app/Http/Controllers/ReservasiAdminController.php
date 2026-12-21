@@ -15,7 +15,7 @@ class ReservasiAdminController extends Controller
     {
         $q = Reservasi::with('meja', 'items.menu');
         if ($r->filled('q')) {
-            $q->where(fn ($w) => $w->where('kode', 'like', "%{$r->q}%")->orWhere('nama', 'like', "%{$r->q}%")->orWhere('telepon', 'like', "%{$r->q}%"));
+            $q->where(fn ($w) => $w->where('kode', 'like', "%{$r->q}%")->orWhere('nama', 'like', "%{$r->q}%"));
         }
         if ($r->filled('status')) $q->where('status', $r->status);
         if ($r->filled('tanggal')) $q->whereDate('tanggal', $r->tanggal);
@@ -27,7 +27,11 @@ class ReservasiAdminController extends Controller
     public function status(Request $r, Reservasi $reservasi)
     {
         $d = $r->validate(['status' => ['required', Rule::in(array_keys(Reservasi::STATUS))]]);
-        if ($d['status'] === 'dibatalkan' && $reservasi->status !== 'dibatalkan') {
+        // Reservasi yang sudah dibatalkan bersifat final: stoknya sudah dikembalikan, jadi tidak boleh dibuka lagi.
+        if ($reservasi->status === 'dibatalkan') {
+            return back()->withErrors(['status' => "Reservasi {$reservasi->kode} sudah dibatalkan dan tidak dapat diubah lagi."]);
+        }
+        if ($d['status'] === 'dibatalkan') {
             foreach ($reservasi->items as $it) $it->menu?->increment('stok', $it->jumlah); // kembalikan stok
         }
         $reservasi->ubahStatus($d['status']);
@@ -47,6 +51,7 @@ class ReservasiAdminController extends Controller
     {
         $d = $r->validate([
             'nama' => 'required|string|max:100',
+            'telepon' => ['nullable', 'regex:/^(\+62|62|0)8[0-9]{8,12}$/'],
             'jumlah_tamu' => 'required|integer|min:1|max:20',
             'tanggal' => 'required|date|after_or_equal:today',
             'jam' => 'required|date_format:H:i|after_or_equal:08:00|before_or_equal:22:00',
@@ -55,7 +60,7 @@ class ReservasiAdminController extends Controller
             'catatan' => 'nullable|string|max:255',
             'metode_bayar' => 'required|in:Tunai,QRIS,Transfer Bank,E-wallet',
             'status' => ['required', Rule::in(['diterima', 'diproses', 'siap', 'selesai'])],
-        ]);
+        ], ['telepon.regex' => 'Nomor telepon tidak valid. Contoh: 081234567890.']);
 
         $items = collect($d['items'] ?? [])->filter(fn ($q) => (int) $q > 0);
         if ($items->isEmpty()) {
