@@ -41,24 +41,20 @@ class LaporanController extends Controller
         return $v === '' ? '' : '="' . $v . '"';
     }
 
+    // Periode dan filter status ditulis pada nama berkas, bukan di dalam tabel.
     public function csv(Request $r)
     {
         $data = $this->query($r)->get();
-        $periode = ($r->filled('dari') ? date('d/m/Y', strtotime($r->dari)) : 'Awal') . ' s/d '
-            . ($r->filled('sampai') ? date('d/m/Y', strtotime($r->sampai)) : 'Sekarang');
-        $statusFilter = $r->filled('status') ? (Reservasi::STATUS[$r->status] ?? $r->status) : 'Semua';
-        $nama = 'laporan-petak25-' . now()->format('Ymd-His') . '.csv';
+        $dari = $r->filled('dari') ? date('Ymd', strtotime($r->dari)) : 'awal';
+        $sampai = $r->filled('sampai') ? date('Ymd', strtotime($r->sampai)) : 'sekarang';
+        $status = $r->filled('status') ? preg_replace('/[^a-z0-9_]/', '', (string) $r->status) : 'semua';
+        $nama = "laporan-petak25_{$dari}-{$sampai}_{$status}.csv";
 
-        return response()->streamDownload(function () use ($data, $periode, $statusFilter) {
+        return response()->streamDownload(function () use ($data) {
             $f = fopen('php://output', 'w');
             fwrite($f, "\xEF\xBB\xBF"); // BOM UTF-8 supaya Excel membaca karakter dengan benar
             $w = fn (array $row) => fputcsv($f, $row, ';', '"');
 
-            $w(['LAPORAN PENJUALAN PETAK 25']);
-            $w(['Periode', $periode]);
-            $w(['Status', $statusFilter]);
-            $w(['Dicetak', now()->format('d/m/Y H:i')]);
-            $w([]);
             $w(['No', 'Kode', 'Tanggal', 'Jam', 'Nama', 'Telepon', 'Meja', 'Lantai', 'Tamu', 'Pesanan', 'Metode Bayar', 'Status',
                 'Total (Rp)']);
 
