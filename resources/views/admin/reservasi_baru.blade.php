@@ -10,6 +10,8 @@
             <div class="card card-body">
                 <label class="form-label" for="nama">Nama pelanggan</label>
                 <input class="form-control mb-3" id="nama" name="nama" value="{{ old('nama') }}" required>
+                <label class="form-label" for="telepon">No. telepon <small class="text-secondary">(opsional)</small></label>
+                <input class="form-control mb-3" id="telepon" name="telepon" type="tel" inputmode="tel" placeholder="081234567890" value="{{ old('telepon') }}">
                 <div class="row">
                     <div class="col-6"><label class="form-label" for="jumlah_tamu">Jumlah tamu</label>
                         <input class="form-control mb-3" id="jumlah_tamu" type="number" min="1" max="20" name="jumlah_tamu" value="{{ old('jumlah_tamu', 1) }}" required></div>
