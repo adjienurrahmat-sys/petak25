@@ -34,6 +34,13 @@ class LaporanController extends Controller
         return $v !== '' && strpbrk($v[0], "=+-@") !== false ? "'" . $v : $v;
     }
 
+    // Teks yang harus tetap berupa teks di Excel (nomor telepon berawalan 0 jangan jadi angka).
+    private function teks(?string $v): string
+    {
+        $v = preg_replace('/[^0-9+]/', '', (string) $v);
+        return $v === '' ? '' : '="' . $v . '"';
+    }
+
     public function csv(Request $r)
     {
         $data = $this->query($r)->get();
@@ -52,7 +59,7 @@ class LaporanController extends Controller
             $w(['Status', $statusFilter]);
             $w(['Dicetak', now()->format('d/m/Y H:i')]);
             $w([]);
-            $w(['No', 'Kode', 'Tanggal', 'Jam', 'Nama', 'Meja', 'Lantai', 'Tamu', 'Pesanan', 'Metode Bayar', 'Status',
+            $w(['No', 'Kode', 'Tanggal', 'Jam', 'Nama', 'Telepon', 'Meja', 'Lantai', 'Tamu', 'Pesanan', 'Metode Bayar', 'Status',
                 'Total (Rp)']);
 
             $sum = 0;
@@ -61,13 +68,13 @@ class LaporanController extends Controller
                 $batal = $x->status === 'dibatalkan';
                 if (! $batal) $sum += $x->total;
                 $pesanan = $x->items->map(fn ($i) => $i->menu->nama . ' x' . $i->jumlah)->implode(', ');
-                $w([++$no, $x->kode, $x->tanggal->format('d/m/Y'), $x->jam, $this->sel($x->nama), $x->meja->nomor,
+                $w([++$no, $x->kode, $x->tanggal->format('d/m/Y'), $x->jam, $this->sel($x->nama), $this->teks($x->telepon), $x->meja->nomor,
                     $x->meja->lantai, $x->jumlah_tamu, $this->sel($pesanan), $x->metode_bayar ?: '-',
                     Reservasi::STATUS[$x->status] ?? $x->status,
                     $x->total]);
             }
             $w([]);
-            $w(['', '', '', '', '', '', '', '', '', '', 'TOTAL (tanpa dibatalkan)', $sum]);
+            $w(['', '', '', '', '', '', '', '', '', '', '', 'TOTAL (tanpa dibatalkan)', $sum]);
             $w(['Jumlah transaksi', $data->where('status', '!=', 'dibatalkan')->count()]);
             fclose($f);
         }, $nama, ['Content-Type' => 'text/csv; charset=UTF-8']);
