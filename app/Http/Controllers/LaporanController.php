@@ -41,6 +41,7 @@ class LaporanController extends Controller
         return $v === '' ? '' : '="' . $v . '"';
     }
 
+    // Ekspor berupa satu tabel bersih: baris 1 = judul kolom, lalu data, lalu baris total.
     // Periode dan filter status ditulis pada nama berkas, bukan di dalam tabel.
     public function csv(Request $r)
     {
@@ -56,8 +57,8 @@ class LaporanController extends Controller
             fwrite($f, "sep=;\r\n");      // supaya Excel memisah kolom walau pengaturan regionalnya berbeda
             $w = fn (array $row) => fputcsv($f, $row, ';', '"');
 
-            $w(['No', 'Kode', 'Tanggal', 'Jam', 'Nama', 'Telepon', 'Meja', 'Lantai', 'Tamu', 'Pesanan', 'Metode Bayar', 'Status',
-                'Total (Rp)']);
+            $w(['No', 'Kode', 'Tanggal', 'Jam', 'Nama', 'Telepon', 'Meja', 'Lantai', 'Tamu', 'Pesanan',
+                'Metode Bayar', 'Status', 'Total (Rp)']);
 
             $sum = 0;
             $no = 0;
@@ -65,14 +66,12 @@ class LaporanController extends Controller
                 $batal = $x->status === 'dibatalkan';
                 if (! $batal) $sum += $x->total;
                 $pesanan = $x->items->map(fn ($i) => $i->menu->nama . ' x' . $i->jumlah)->implode(', ');
-                $w([++$no, $x->kode, $x->tanggal->format('Y-m-d'), $x->jam, $this->sel($x->nama), $this->teks($x->telepon), $x->meja->nomor,
-                    $x->meja->lantai, $x->jumlah_tamu, $this->sel($pesanan), $x->metode_bayar ?: '-',
-                    Reservasi::STATUS[$x->status] ?? $x->status,
-                    (int) $x->total]);
+                $w([++$no, $x->kode, $x->tanggal->format('Y-m-d'), $x->jam, $this->sel($x->nama), $this->teks($x->telepon),
+                    $x->meja->nomor, $x->meja->lantai, $x->jumlah_tamu, $this->sel($pesanan), $x->metode_bayar ?: '-',
+                    Reservasi::STATUS[$x->status] ?? $x->status, (int) $x->total]);
             }
-            $w([]);
-            $w(['', '', '', '', '', '', '', '', '', '', '', 'TOTAL (tanpa dibatalkan)', $sum]);
-            $w(['Jumlah transaksi', $data->where('status', '!=', 'dibatalkan')->count()]);
+            $jumlah = $data->where('status', '!=', 'dibatalkan')->count();
+            $w(['', '', '', '', '', '', '', '', '', '', '', "TOTAL ({$jumlah} transaksi, tanpa dibatalkan)", (int) $sum]);
             fclose($f);
         }, $nama, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
