@@ -1,0 +1,13 @@
+diff --git a/app/Http/Controllers/ReservasiAdminController.php b/app/Http/Controllers/ReservasiAdminController.php
+index 2876c93..4fee519 100644
+--- a/app/Http/Controllers/ReservasiAdminController.php
++++ b/app/Http/Controllers/ReservasiAdminController.php
+@@ -31,7 +31,7 @@ class ReservasiAdminController extends Controller
+         if ($reservasi->status === 'dibatalkan') {
+             return back()->withErrors(['status' => "Reservasi {$reservasi->kode} sudah dibatalkan dan tidak dapat diubah lagi."]);
+         }
+-        if ($d['status'] === 'dibatalkan' && $reservasi->status !== 'dibatalkan') {
++        if ($d['status'] === 'dibatalkan') {
+             foreach ($reservasi->items as $it) $it->menu?->increment('stok', $it->jumlah); // kembalikan stok
+         }
+         $reservasi->ubahStatus($d['status']);
