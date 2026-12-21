@@ -7,7 +7,18 @@ use Illuminate\Validation\Rule;
 
 class MejaController extends Controller
 {
-    public function index() { return view('admin.meja', ['data' => Meja::orderBy('nomor')->get()]); }
+    public function index(Request $r)
+    {
+        $q = Meja::query();
+        if ($r->filled('q')) $q->where(fn ($w) => $w->where('nomor', 'like', "%{$r->q}%")->orWhere('area', 'like', "%{$r->q}%"));
+        if ($r->filled('lantai')) $q->where('lantai', (int) $r->lantai);
+        if ($r->filled('area')) $q->where('area', $r->area);
+        $dir = $r->dir === 'desc' ? 'desc' : 'asc';
+        if ($r->sort === 'kapasitas') $q->orderBy('kapasitas', $dir)->orderByRaw('CAST(nomor AS UNSIGNED)');
+        elseif ($r->sort === 'lantai') $q->orderBy('lantai', $dir)->orderByRaw('CAST(nomor AS UNSIGNED)');
+        else $q->orderByRaw('CAST(nomor AS UNSIGNED) ' . $dir)->orderBy('nomor', $dir);
+        return view('admin.meja', ['data' => $q->get()]);
+    }
 
     public function store(Request $r)
     {
